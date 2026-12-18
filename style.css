@@ -1,0 +1,142 @@
+/* 白と、道路の案内標識の青。赤は地図の中のコースの線だけに使う */
+:root{--ink:#17212b;--sub:#4d5a66;--blue:#0b5cab;--deep:#084785;--pale:#e4eef7;--gray:#eef2f5;--warn:#9c2b12}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+body{background:#fff;color:var(--ink);font:400 15px/1.7 "Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;overflow-wrap:anywhere;line-break:strict}
+body.lock{overflow:hidden}
+::selection{background:#bcd8f0}
+[hidden]{display:none!important}
+p,dd,h1,h2,small,summary{text-wrap:pretty;word-break:auto-phrase}
+a{color:var(--blue);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+button,summary,select,.logo{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{min-height:44px;padding:0 14px;border:0;border-radius:6px;background:none;color:var(--blue);font-weight:600;white-space:nowrap;cursor:pointer;transition:transform .1s ease-out}
+button:active{background:var(--pale);transform:scale(.98)}
+button:disabled{color:#7a8791;cursor:default;transform:none}
+:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.go{min-height:52px;background:var(--blue);color:#fff;font-size:17px}
+.go:active{background:var(--deep)}
+.go:disabled{background:#dbe1e6;color:#56636e}
+.sub{min-height:52px;background:var(--pale);font-size:16px}
+.sub:active{background:#cfe1f1}
+.note{font-size:13px;line-height:1.6;color:var(--sub)}
+.warn{color:var(--warn)}
+.logo{display:inline-block;padding:3px 9px;border:2px solid #fff;border-radius:6px;background:var(--blue);box-shadow:0 0 0 2px var(--blue);color:#fff;font-size:14px;font-weight:700;line-height:1.5}
+h1{font-size:24px;font-weight:700;line-height:1.35}
+h2{font-size:22px;font-weight:700;line-height:1.4}
+
+/* 最初の画面 */
+#front{height:100svh;min-height:440px;display:grid}
+.pick{display:grid;gap:8px}
+.pick .note{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.pick .note a{padding:13px 0;white-space:nowrap}
+
+/* 案 A: 地図が画面いっぱい */
+.a{grid-template-rows:minmax(0,1fr) auto}
+.view{position:relative;min-height:0;overflow:hidden;background:#fff}
+#map{position:absolute;inset:0;width:100%;height:100%}
+.a .logo{position:absolute;left:16px;top:calc(14px + env(safe-area-inset-top))}
+.place{position:absolute;left:0;bottom:0;padding:6px 14px 4px 16px;background:#fff;font-size:12px;line-height:1.5;color:var(--sub)}
+.place b{display:block;color:var(--ink);font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}
+.bar{display:grid;gap:12px;padding:14px 16px max(4px,env(safe-area-inset-bottom));background:#fff}
+
+/* 案 B: 出来上がった画像を並べる */
+.b{grid-template-rows:auto minmax(0,1fr) auto;padding:calc(14px + env(safe-area-inset-top)) 0 max(4px,env(safe-area-inset-bottom))}
+.head{display:grid;gap:12px;justify-items:start;padding:0 18px}
+.shelf{display:flex;align-items:center;gap:10px;padding:0 18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;overscroll-behavior-x:contain;scrollbar-width:none}
+.shelf::-webkit-scrollbar{display:none}
+.shelf figure{position:relative;flex:none;width:min(100vw - 64px,(100svh - 292px)*.75);scroll-snap-align:start}
+.shelf img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:top}
+.shelf canvas{position:absolute;left:2.778%;top:2.083%;width:94.444%;height:82.639%}
+.b .pick{padding:0 18px}
+
+/* できた画像 */
+#mine{max-width:1060px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px 32px;display:grid;gap:14px;justify-items:start}
+#mine figure{width:min(100%,max(225px,(100svh - 400px)*.75));justify-self:center}
+#pic{display:block;width:100%;height:auto;aspect-ratio:3/4;outline:1px solid #dde3e8}
+figcaption{padding-top:8px;font-size:13px;color:var(--sub)}
+.do{display:grid;gap:12px;width:100%}
+.ttl{display:grid;gap:4px;font-size:13px;font-weight:600}
+input[type=text]{width:100%;height:48px;padding:0 12px;border:0;border-radius:6px;background:var(--gray);font-size:17px;font-weight:600}
+::placeholder{color:#5f6d78;font-weight:400;opacity:1}
+.chk{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding-top:2px;cursor:pointer}
+.chk input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--blue)}
+.chk small{display:block;font-size:13px;line-height:1.5;color:var(--sub)}
+
+/* よくある質問 */
+#faq{max-width:1060px;margin:0 auto;padding:48px 18px 8px}
+.qs{margin-top:10px;display:grid;gap:2px 40px;align-items:start}
+summary{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:52px;font-weight:600;line-height:1.5;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6px 4px 0;border:solid var(--blue);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open] summary::after{margin-bottom:-4px;transform:rotate(225deg)}
+details p{padding:2px 0 16px;max-width:40em}
+footer{max-width:1060px;margin:0 auto;padding:24px 18px max(40px,env(safe-area-inset-bottom));font-size:13px;color:var(--sub)}
+footer a{display:inline-block;padding:11px 0;margin:-11px 0}
+footer button{padding:0 4px;font-size:13px}
+
+/* 地図でコースを作る画面 */
+#ed{position:fixed;inset:0;z-index:5;background:#fff;display:flex;flex-direction:column}
+#ed header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;min-height:64px;padding:max(6px,env(safe-area-inset-top)) 16px 6px 4px}
+#bBack{padding:0 12px}
+#say{font-size:14px;line-height:1.5}
+.km{white-space:nowrap;font-size:13px;font-weight:600}
+.km b{font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#fff}
+#stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0}
+#over{touch-action:none;cursor:crosshair}
+#over:focus-visible{outline-offset:-3px}
+.jump{position:absolute;left:10px;top:10px;display:flex;gap:8px}
+.jump>*,.zoom,#pin,#tip{background:#fff;border-radius:6px;box-shadow:0 0 0 1px #8b98a3}
+select{height:44px;max-width:170px;padding:0 8px;border:0;font-size:16px;font-weight:600;color:var(--blue)}
+.zoom{position:absolute;right:10px;top:10px;display:grid}
+.zoom button{width:44px;padding:0;font-size:20px}
+.src{position:absolute;right:0;bottom:0;min-height:44px;padding:23px 8px 3px 12px;font-size:12px;line-height:1.5;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+#pin{position:absolute;left:8px;right:8px;bottom:46px;display:flex;max-width:430px}
+#pin button{flex:1 1 auto;padding:0 4px;font-size:13px}
+#tip{position:absolute;left:10px;right:10px;bottom:46px;max-width:420px;padding:14px 16px 6px;display:grid;justify-items:end}
+#tip p{justify-self:start;font-size:15px;line-height:1.65}
+.foot{display:grid;gap:6px;padding:4px 16px max(8px,env(safe-area-inset-bottom))}
+.tools{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;margin:0 -8px}
+.tools button{padding:0 8px;font-size:14px}
+.foot .note{font-size:12px}
+
+@media(hover:hover) and (pointer:fine){
+ button:hover:not(:disabled){background:var(--pale)}
+ .go:hover:not(:disabled){background:var(--deep)}
+ .sub:hover{background:#d3e4f3}
+ summary:hover{color:var(--blue)}
+}
+/* 高さの低いスマホは、ボタンを横に並べて地図と画像を広く見せる */
+@media(max-width:699px) and (max-height:680px){
+ .pick{grid-template-columns:1fr 1fr}.pick .note{grid-column:1/3}
+ .pick button{padding:0 4px;min-height:48px;font-size:14px}
+ .bar{gap:8px;padding-top:10px}.place{padding:3px 10px 2px 16px}.place b{display:inline;font-size:15px;margin-right:8px}
+ .shelf figure{width:min(100vw - 64px,(100svh - 226px)*.75)}
+}
+@media(max-width:340px){h1{font-size:23px}.tools button{padding:0 6px;font-size:13px}}
+@media(min-width:700px){
+ .pick{grid-template-columns:auto auto;justify-content:start;column-gap:12px}
+ .pick .note{grid-column:1/3;min-height:32px}
+ .pick button{padding:0 26px}
+ .bar{grid-template-columns:1fr auto;align-items:center;padding:18px 32px 8px}
+ .bar h1{font-size:32px}
+ .a .logo{left:32px;top:24px}.logo{font-size:16px}
+ .place{padding:8px 48px 4px 32px}.place b{font-size:26px}
+ .b{padding:24px 0 8px}
+ .head,.b .pick{width:min(1200px,100%);margin:0 auto;padding:0 32px}
+ .head{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center}
+ .head h1{font-size:36px}
+ .shelf{width:min(1200px,100%);margin:0 auto;padding:0 32px;gap:28px;justify-content:space-between}
+ .shelf figure{width:min((min(100vw,1200px) - 120px)/3,(100svh - 220px)*.75)}
+ #mine{grid-template-columns:auto minmax(300px,380px);justify-content:center;column-gap:48px;padding:32px}
+ #mine .logo{grid-column:1/3}#mine .do{align-content:start}
+ #mine figure{width:min(48vw,(100svh - 150px)*.75)}
+ #faq{padding:64px 32px 8px}.qs{grid-template-columns:1fr 1fr}
+ footer{padding-inline:32px}
+ #ed header{padding-inline:12px 24px}#say{font-size:15px}
+ .foot{grid-template-columns:auto 260px;justify-content:space-between;align-items:center;gap:4px 24px;padding:8px 24px}
+ .tools{justify-content:start;gap:8px}.foot .note{grid-column:1/3}
+}
+@media(max-height:560px){#ed header{min-height:48px;padding-block:2px}.foot .note{display:none}}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}

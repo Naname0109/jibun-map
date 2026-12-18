@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://naname0109.github.io/jibun-map/sitemap.xml

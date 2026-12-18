@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<!-- 公開先の URL は https://naname0109.github.io/jibun-map/ を仮に入れてある。公開先と計測の URL は set_site.py が入れる -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; connect-src https://cyberjapandata.gsi.go.jp https://appfactory-counter.yarunavi-proxy.workers.dev; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>歩いた道を地形図にする｜じぶんマップ</title>
+<meta name="description" content="地図で道を選ぶかGPXファイルを開くと、歩いた道のまわりだけを地形図にした画像を作れます。画像は保存できます。登録なしで使えます。">
+<link rel="canonical" href="https://naname0109.github.io/jibun-map/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="じぶんマップ">
+<meta property="og:title" content="歩いた道を地形図にする｜じぶんマップ">
+<meta property="og:description" content="地図で道を選ぶかGPXファイルを開くと、歩いた道のまわりだけを地形図にした画像を作れます。">
+<meta property="og:url" content="https://naname0109.github.io/jibun-map/">
+<meta property="og:image" content="https://naname0109.github.io/jibun-map/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="鎌倉・大山・隅田川のコースと、そのまわりの地形図">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"じぶんマップ","url":"https://naname0109.github.io/jibun-map/","image":"https://naname0109.github.io/jibun-map/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Web","browserRequirements":"JavaScript","inLanguage":"ja","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"地図で道を選ぶかGPXファイルを開くと、歩いた道のまわりだけを地形図にした画像を作れます。"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"入力したコースやGPXファイルは送信されますか？","acceptedAnswer":{"@type":"Answer","text":"コースとGPXファイルは送信しませんが、地図を国土地理院から読み込むため、表示した場所とコース周辺の区画番号（約2 km四方）は国土地理院に伝わります。このほか、ページを開いた・コースを作った・GPXを読み込んだ・画像を保存した、の4つの回数と、来た経路の種類（X・検索・その他・不明）を数えています。"}},
+{"@type":"Question","name":"自宅の場所は知られませんか？","acceptedAnswer":{"@type":"Answer","text":"最初の設定では、スタートとゴールの周辺（およそ100〜500 m）のコースを画像に入れません。おおまかな地区は分かるため、心配な場合は自宅から離れた場所をスタートにしてください。"}},
+{"@type":"Question","name":"GPXとは何ですか？","acceptedAnswer":{"@type":"Answer","text":"GPSで記録したコースを保存するファイルの形式です。対応しているランニングウォッチや登山アプリから書き出せます。"}},
+{"@type":"Question","name":"作った画像をSNSに載せてもいいですか？","acceptedAnswer":{"@type":"Answer","text":"載せられます。画像の右下にある地図の出典は、切り取らずに残してください。"}}
+]}]}
+</script>
+</head>
+<body>
+<main id="page">
+  <section id="front" class="a">
+    <div class="view">
+      <canvas id="map" role="img" aria-label="鎌倉を一周するサンプルのコース。線が進むと、まわりが地形図に変わる"></canvas>
+      <p class="logo">じぶんマップ</p>
+      <p class="place"><b>鎌倉 <span id="run">0.0</span> km</b>サンプルのコースです<br>地図: 国土地理院（加工して作成）</p>
+    </div>
+    <div class="bar">
+      <h1>歩いた道を地形図にする</h1>
+      <div class="pick">
+        <button class="go" id="bStart">地図で道を選ぶ</button>
+        <button class="sub" id="bGpx">GPXファイルを開く</button>
+        <p class="note"><span id="newNote" role="status">登録なしで使えます</span><a href="#faq">よくある質問</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="mine" hidden>
+    <p class="logo">じぶんマップ</p>
+    <figure>
+      <canvas id="pic" width="1080" height="1440" role="img" aria-label="作った画像"></canvas>
+      <figcaption id="cap"></figcaption>
+    </figure>
+    <div class="do">
+      <label class="ttl">タイトル<input type="text" id="title" maxlength="24" placeholder="例: 鎌倉散歩" autocomplete="off" enterkeyhint="done"></label>
+      <label class="chk"><input type="checkbox" id="hide" checked><span>スタートとゴールの周辺を隠す<small id="hideNote"></small></span></label>
+      <p class="note warn" id="mineNote" role="status" hidden></p>
+      <button class="sub" id="bRetry" hidden>地図を再読み込み</button>
+      <button class="go" id="bSave">画像を保存</button>
+      <button class="sub" id="bFix">コースを編集</button>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>よくある質問</h2>
+    <div class="qs">
+      <details><summary>入力したコースやGPXファイルは送信されますか？</summary><p>コースとGPXファイルは送信しませんが、地図を国土地理院から読み込むため、表示した場所とコース周辺の区画番号（約2 km四方）は国土地理院に伝わります。このほか、ページを開いた・コースを作った・GPXを読み込んだ・画像を保存した、の4つの回数と、来た経路の種類（X・検索・その他・不明）を数えています。</p></details>
+      <details><summary>自宅の場所は知られませんか？</summary><p>最初の設定では、スタートとゴールの周辺（およそ100〜500 m）のコースを画像に入れません。おおまかな地区は分かるため、心配な場合は自宅から離れた場所をスタートにしてください。</p></details>
+      <details><summary>GPXとは何ですか？</summary><p>GPSで記録したコースを保存するファイルの形式です。対応しているランニングウォッチや登山アプリから書き出せます。</p></details>
+      <details><summary>作った画像をSNSに載せてもいいですか？</summary><p>載せられます。画像の右下にある地図の出典は、切り取らずに残してください。</p></details>
+    </div>
+  </section>
+
+  <footer>
+    <p>地図は<a href="https://maps.gsi.go.jp/development/vt_expt.html" rel="noopener">国土地理院ベクトルタイル提供実験</a>を加工して作成しています（<a href="https://maps.gsi.go.jp/development/ichiran.html" rel="noopener">地理院タイル一覧</a>）。実験中のデータのため、急に読み込めなくなる場合があります。</p>
+    <p>作成中のコースは、このブラウザだけに保存されます。<button id="bForget">保存中のコースを削除</button></p>
+  </footer>
+</main>
+
+<div id="ed" role="dialog" aria-modal="true" aria-label="地図でコースを作る" hidden>
+  <header>
+    <button id="bBack">戻る</button>
+    <p id="say" role="status"></p>
+    <p class="km"><b id="km">0.0</b> km</p>
+  </header>
+  <div id="stage">
+    <canvas id="base"></canvas><canvas id="over" tabindex="0" aria-label="地図。矢印キーで移動し、Enterキーで中央に点を追加"></canvas>
+    <div class="jump"><select id="pref" aria-label="都道府県を選ぶ"><option value="">都道府県を選ぶ</option></select><button id="bHere">現在地</button></div>
+    <div class="zoom"><button id="zIn" aria-label="拡大">＋</button><button id="zOut" aria-label="縮小">−</button></div>
+    <a class="src" href="https://maps.gsi.go.jp/development/vt_expt.html" target="_blank" rel="noopener">地図: 国土地理院（加工して作成）</a>
+    <div id="pin" hidden><button id="pLoop">ここへつなぐ</button><button id="pDel">点を消す</button><button id="pRoute">コースを消す</button><button id="pX">閉じる</button></div>
+    <div id="tip" hidden><p>歩いた場所まで地図を拡大して、通った道を順番に<span class="tap">タップ</span>してください。「画像を作る」を選ぶと、保存できる画像になります。</p><button id="tipOk">閉じる</button></div>
+  </div>
+  <div class="foot">
+    <div class="tools"><button id="tUndo">元に戻す</button><button id="tNew">別のコース</button><button id="tGpx">GPXを追加</button><button id="tClear">すべて消す</button></div>
+    <button class="go" id="bDone">画像を作る</button>
+    <p class="note">表示している範囲の地図を国土地理院から読み込みます。コースは送りません。</p>
+  </div>
+</div>
+<input type="file" id="file" multiple hidden>
+<noscript><p>このページを使うには、ブラウザの設定でJavaScriptを有効にしてください。</p></noscript>
+<script src="core.js"></script>
+<script src="count.js"></script>
+<script src="app.js"></script>
+<script src="front.js"></script>
+</body>
+</html>
